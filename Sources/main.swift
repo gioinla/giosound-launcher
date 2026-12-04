@@ -25,7 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         buildStatusItem()
         registerHotKeys()
         let pads = gl_start_multitouch(pinchCallback)
-        NSLog("Gio Launcher: trackpads watched = \(pads)")
+        NSLog("Giosound Launcher: trackpads watched = \(pads)")
         escMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] e in
             if e.keyCode == 53, let p = self?.panel, p.isVisible, e.window === p { self?.hideLauncher(); return nil }
             return e
@@ -196,7 +196,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func updateBadge() {
         let g = GlobalKeys.shared
         let show = (g.on && !g.paused) || g.waitingForPermission
-        statusItem?.button?.image = NSImage(systemSymbolName: g.on ? "pianokeys.inverse" : "square.grid.3x3.fill", accessibilityDescription: "Gio Launcher")
+        statusItem?.button?.image = NSImage(systemSymbolName: g.on ? "pianokeys.inverse" : "square.grid.3x3.fill", accessibilityDescription: "Giosound Launcher")
         guard show else { badge.orderOut(nil); return }
         DispatchQueue.main.async {
             let fit = self.badge.contentView?.fittingSize ?? NSSize(width: 600, height: 70)
@@ -210,13 +210,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func buildStatusItem() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        statusItem.button?.image = NSImage(systemSymbolName: "square.grid.3x3.fill", accessibilityDescription: "Gio Launcher")
+        statusItem.button?.image = NSImage(systemSymbolName: "square.grid.3x3.fill", accessibilityDescription: "Giosound Launcher")
         let m = NSMenu()
         m.addItem(item("Open Launcher        ⌃⌥L", #selector(menuLauncher)))
         m.addItem(item("Play Synths             ⌃⌥P", #selector(menuPlayer)))
         m.addItem(item("Play Keys on / off    ⌃⌥K", #selector(menuKeys)))
         m.addItem(.separator())
-        m.addItem(item("Quit Gio Launcher", #selector(menuQuit)))
+        m.addItem(item("Quit Giosound Launcher", #selector(menuQuit)))
         statusItem.menu = m
     }
     func item(_ t: String, _ s: Selector) -> NSMenuItem { let i = NSMenuItem(title: t, action: s, keyEquivalent: ""); i.target = self; return i }

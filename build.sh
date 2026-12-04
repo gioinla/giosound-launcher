@@ -1,9 +1,9 @@
 #!/bin/zsh
-# Builds "Gio Launcher.app" into ~/Applications
+# Builds "Giosound Launcher.app" into ~/Applications
 set -e
 mkdir -p "$HOME/Applications"
 cd "$(dirname "$0")/Sources"
-OUT="$HOME/Applications/Gio Launcher.app"
+OUT="$HOME/Applications/Giosound Launcher.app"
 mkdir -p build
 clang -c -O2 multitouch.c -o build/multitouch.o
 swiftc -swift-version 5 -O -target arm64-apple-macosx14.0 \
@@ -19,8 +19,8 @@ cat > "$OUT/Contents/Info.plist" <<EOF
 <plist version="1.0"><dict>
   <key>CFBundleExecutable</key><string>GioLauncher</string>
   <key>CFBundleIdentifier</key><string>com.giosound.launcher</string>
-  <key>CFBundleName</key><string>Gio Launcher</string>
-  <key>CFBundleDisplayName</key><string>Gio Launcher</string>
+  <key>CFBundleName</key><string>Giosound Launcher</string>
+  <key>CFBundleDisplayName</key><string>Giosound Launcher</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>
   <key>CFBundleVersion</key><string>1</string>

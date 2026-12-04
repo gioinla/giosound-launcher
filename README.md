@@ -1,4 +1,4 @@
-# 🎛️ Gio Launcher
+# 🎛️ Giosound Launcher
 
 **A Mac app launcher made for musicians — and for people who hate hunting for apps.**
 
@@ -44,7 +44,7 @@ Z / X  octave down / up      C / V  softer / harder      Space  sustain
 That's it — it starts now and every time you log in.
 
 - **Play Keys** needs one permission: macOS will ask for **Accessibility** the first time — click
-  Open System Settings and switch on *Gio Launcher*.
+  Open System Settings and switch on *Giosound Launcher*.
 - To remove it: `./uninstall.sh`
 
 ## Good to know

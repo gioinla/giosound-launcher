@@ -306,7 +306,7 @@ struct BadgeView: View {
     var body: some View {
         VStack(spacing: 4) {
             if g.waitingForPermission {
-                Text("🎹 Turn on “Gio Launcher” in the Accessibility list that just opened").font(.system(size: 18, weight: .heavy, design: .rounded))
+                Text("🎹 Turn on “Giosound Launcher” in the Accessibility list that just opened").font(.system(size: 18, weight: .heavy, design: .rounded))
                 Text("Then Play Keys turns on by itself.").font(.system(size: 14, weight: .semibold, design: .rounded)).opacity(0.85)
             } else {
                 Text(g.paused ? "🎹 KEYS PAUSED" : "🎹 KEYS ON  ·  \(k.octaveLabel)  ·  loud \(k.velocity)  ·  Esc = off")

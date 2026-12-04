@@ -15,7 +15,7 @@ cat > "$AGENT" <<PL
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>Label</key><string>com.giosound.launcher</string>
-  <key>ProgramArguments</key><array><string>$HOME/Applications/Gio Launcher.app/Contents/MacOS/GioLauncher</string></array>
+  <key>ProgramArguments</key><array><string>$HOME/Applications/Giosound Launcher.app/Contents/MacOS/GioLauncher</string></array>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
   <key>ProcessType</key><string>Interactive</string>
