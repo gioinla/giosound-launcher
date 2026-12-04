@@ -2,6 +2,10 @@
 
 # 🎛️ Giosound Launcher
 
+> 🧪 **Free test version (beta).** This is a hobby project shared for testing. It may have bugs,
+> and some plugins or apps may not open or may crash. **Use at your own risk** — see the
+> [disclaimer](#%EF%B8%8F-disclaimer) below.
+
 ## ⬇️ [**Download Giosound Launcher**](https://github.com/gioinla/giosound-launcher/releases/latest/download/Giosound-Launcher.zip)
 
 *For Macs with Apple chips (M1, M2, M3, M4…) running macOS 14 or newer.*
@@ -56,6 +60,21 @@ Needs Apple's free developer tools. In Terminal, inside this folder: `./install.
 - Groups are defined in `Sources/Groups.swift` — add your own apps' names there.
 - The trackpad pinch uses a private macOS framework. Apple's own Apps grid is closed
   automatically when you pinch, so you keep all your normal gestures.
+
+## ⚠️ Disclaimer
+
+Giosound Launcher is a free, experimental test version, provided **"as is"**, with **no warranty
+of any kind**. By downloading or using it you agree that you use it **at your own risk**.
+Giosound and the contributors are **not responsible** for any damage, crashes, lost work,
+lost data, lost sessions or presets, hardware or software problems, or any other loss that
+may come from using it. Save your work and keep backups.
+
+It opens and plays third-party apps and plugins that we did not make — problems inside those
+are up to their makers. It uses a private macOS feature to read the trackpad, which Apple may
+change at any time. Giosound Launcher is not made by, endorsed by or connected with Apple or
+any plugin or AI company named here; all names and trademarks belong to their owners.
+
+Found a bug? Open an **Issue** on this page and tell us what you clicked.
 
 ## License
 
