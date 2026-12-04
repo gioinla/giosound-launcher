@@ -1,3 +1,4 @@
 Sources/build/
 *.bin
 .DS_Store
+dist/

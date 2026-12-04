@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import Carbon.HIToolbox
+import ServiceManagement
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     static var shared: AppDelegate!
@@ -42,6 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             let other = (n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.processIdentifier != getpid()
             if other, self?.panel.isVisible == true { self?.hideLauncher() }
         }
+        firstRunSetup()
         if CommandLine.arguments.contains("--show") { showLauncher() }
         if CommandLine.arguments.contains("--pinchtest") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
@@ -89,6 +91,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 print("SNAP status=\(p.status) presets=\(p.presets.count) synths=\(p.instruments.count) apps=\(self.store.apps.count)")
                 fflush(stdout)
                 NSApp.terminate(nil)
+            }
+        }
+    }
+
+    // Downloaded copies: start at login by themselves, and show the launcher once so people see it works.
+    func firstRunSetup() {
+        let agent = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/LaunchAgents/com.giosound.launcher.plist")
+        if !FileManager.default.fileExists(atPath: agent.path), SMAppService.mainApp.status != .enabled {
+            try? SMAppService.mainApp.register()
+        }
+        if !UserDefaults.standard.bool(forKey: "welcomed") {
+            UserDefaults.standard.set(true, forKey: "welcomed")
+            if !CommandLine.arguments.contains("--snap") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.lastToggle = .distantPast; self.showLauncher() }
             }
         }
     }

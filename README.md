@@ -1,4 +1,18 @@
+<p align="center"><img src="Resources/icon.png" width="160" alt="Giosound Launcher icon"></p>
+
 # 🎛️ Giosound Launcher
+
+## ⬇️ [**Download Giosound Launcher**](https://github.com/gioinla/giosound-launcher/releases/latest/download/Giosound-Launcher.zip)
+
+*For Macs with Apple chips (M1, M2, M3, M4…) running macOS 14 or newer.*
+
+### How to install (2 minutes)
+
+1. Click **Download** above. Open the file you downloaded — you get **Giosound Launcher**.
+2. Drag **Giosound Launcher** into your **Applications** folder.
+3. Double-click it. The Mac will say it can't check the app (it's free and not from the App Store) — click **Done**.
+4. Open  → **System Settings** → **Privacy & Security**, scroll down, click **Open Anyway** next to *Giosound Launcher*, and confirm.
+5. 🎉 The launcher pops up. From now on: **pinch with 4 or 5 fingers** on the trackpad, or press **Control + Option + L**. It starts by itself when you log in.
 
 **A Mac app launcher made for musicians — and for people who hate hunting for apps.**
 
@@ -31,25 +45,13 @@ A S D F G H J K L ; '     ← white keys (A = C)
 Z / X  octave down / up      C / V  softer / harder      Space  sustain
 ```
 
-## Install (Apple Silicon Mac, macOS 14 or newer)
+## Build it yourself (optional, for techy friends)
 
-1. Download this project: green **Code** button → **Download ZIP**, then unzip it.
-2. Open **Terminal**, type `cd ` (with a space), drag the unzipped folder into the window, press Return.
-3. Run:
-   ```
-   ./install.sh
-   ```
-   If it asks to install Apple's developer tools, click **Install**, wait, then run it again.
-
-That's it — it starts now and every time you log in.
-
-- **Play Keys** needs one permission: macOS will ask for **Accessibility** the first time — click
-  Open System Settings and switch on *Giosound Launcher*.
-- To remove it: `./uninstall.sh`
+Needs Apple's free developer tools. In Terminal, inside this folder: `./install.sh` (remove with `./uninstall.sh`).
 
 ## Good to know
 
-- Building from source (instead of downloading an app) means macOS won't block it.
+- **Play Keys** asks for **Accessibility** permission the first time — switch on *Giosound Launcher* in the list that opens.
 - Your groups and settings live in `~/Library/Application Support/GioLauncher/settings.json`.
 - Groups are defined in `Sources/Groups.swift` — add your own apps' names there.
 - The trackpad pinch uses a private macOS framework. Apple's own Apps grid is closed
