@@ -44,7 +44,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if other, self?.panel.isVisible == true { self?.hideLauncher() }
         }
         firstRunSetup()
+        startAppleGridWatch()
         if CommandLine.arguments.contains("--show") { showLauncher() }
+        if CommandLine.arguments.contains("--gridtest") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                print("TEST start apple=\(appleAppsVisible()) ours=\(self.panel.isVisible)")
+                NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: "/System/Applications/Apps.app"), configuration: NSWorkspace.OpenConfiguration())
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                    print("TEST after Apple grid opened: apple=\(appleAppsVisible()) ours=\(self.panel.isVisible)")
+                    // Now simulate a pinch that opens ours AND Apple's at once.
+                    self.hideLauncher(); self.lastToggle = .distantPast
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                        self.lastToggle = .distantPast
+                        pinchCallback()
+                        NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: "/System/Applications/Apps.app"), configuration: NSWorkspace.OpenConfiguration())
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                            print("TEST after pinch: apple=\(appleAppsVisible()) ours=\(self.panel.isVisible)")
+                            fflush(stdout); NSApp.terminate(nil)
+                        }
+                    }
+                }
+            }
+        }
         if CommandLine.arguments.contains("--pinchtest") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
                 print("TEST apple before=\(appleAppsVisible())")
@@ -171,6 +192,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     var lastShown = Date.distantPast
+    var appleGridWasUp = false
+
+    // Whenever Apple's own Apps grid shows up (pinch, Dock icon, F4 key…) swap it for ours.
+    func startAppleGridWatch() {
+        Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
+            guard let self else { return }
+            let up = appleAppsVisible()
+            if up && !self.appleGridWasUp {
+                NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: "/System/Applications/Apps.app"), configuration: NSWorkspace.OpenConfiguration())
+                // If you just pinched ours closed, only close Apple's — don't pop ours back up.
+                let justClosed = !self.panel.isVisible && Date().timeIntervalSince(self.lastToggle) < 1.5 && Date().timeIntervalSince(self.lastShown) > 1.5
+                if !self.panel.isVisible && !justClosed { self.lastToggle = .distantPast; self.showLauncher() }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { if self.panel.isVisible { self.panel.makeKeyAndOrderFront(nil) } }
+            }
+            self.appleGridWasUp = up
+        }
+    }
 
     // Close Apple's grid if the pinch opened it, and keep ours in front.
     func shutAppleApps(tries: Int) {
@@ -267,9 +305,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 let pinchCallback: @convention(c) () -> Void = {
     DispatchQueue.main.async {
         let d = AppDelegate.shared!
-        let appleWasUp = appleAppsVisible()
-        d.toggleLauncher()
-        if !appleWasUp { d.shutAppleApps(tries: 8) }
+        d.toggleLauncher()   // Apple's grid, if the pinch also opened it, is closed by startAppleGridWatch().
     }
 }
 

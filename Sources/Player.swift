@@ -48,7 +48,12 @@ final class Player: NSObject, ObservableObject {
         let d = AudioComponentDescription(componentType: kAudioUnitType_MusicDevice, componentSubType: 0,
                                           componentManufacturer: 0, componentFlags: 0, componentFlagsMask: 0)
         instruments = AVAudioUnitComponentManager.shared().components(matching: d)
-            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            .sorted {
+                // Famous machines sit together (all the 303s, all the Junos…), everything else A–Z.
+                let a = knownFamily($0.name) ?? $0.name, b = knownFamily($1.name) ?? $1.name
+                if a != b { return a.localizedStandardCompare(b) == .orderedAscending }
+                return $0.name.localizedStandardCompare($1.name) == .orderedAscending
+            }
     }
 
     var current: AVAudioUnitComponent? { instruments.first { componentKey($0) == currentKey } }
@@ -431,7 +436,15 @@ struct SynthListView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing: 6) {
-                        ForEach(player.filtered, id: \.self) { c in
+                        let list = player.filtered
+                        let searching = !player.query.trimmingCharacters(in: .whitespaces).isEmpty
+                        ForEach(Array(list.enumerated()), id: \.element) { i, c in
+                            if !searching, !player.favorites.contains(componentKey(c)), let f = knownFamily(c.name),
+                               i == 0 || knownFamily(list[i - 1].name) != f || player.favorites.contains(componentKey(list[i - 1])) {
+                                Text(f).font(.system(size: 16, weight: .heavy, design: .rounded)).tracking(0.8)
+                                    .foregroundColor(Color(red: 0, green: 0.75, blue: 0.9))
+                                    .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10).padding(.leading, 6)
+                            }
                             SynthRow(c: c, player: player).id(componentKey(c))
                         }
                     }.padding(.horizontal, 4)
@@ -456,11 +469,10 @@ struct SynthRow: View {
         let fav = player.favorites.contains(key)
         HStack(spacing: 10) {
             Group {
-                if let icon = c.icon { Image(nsImage: icon).resizable().frame(width: 34, height: 34) }
-                else { Text("🎹").font(.system(size: 26)) }
+                Image(nsImage: synthIcon(c)).resizable().frame(width: 34, height: 34)
             }.frame(width: 36)
             VStack(alignment: .leading, spacing: 2) {
-                Text(c.name).font(.system(size: 18, weight: .bold, design: .rounded)).lineLimit(1)
+                Text(displayName(c.name)).font(.system(size: 18, weight: .bold, design: .rounded)).tracking(0.5).lineLimit(1)
                 Text(c.manufacturerName).font(.system(size: 13, weight: .medium, design: .rounded)).opacity(0.65).lineLimit(1)
             }
             Spacer()

@@ -41,6 +41,19 @@ Big text, colors, emoji, few words — easy on the eyes and easy to read.
 - **🎨 Icon art** — apps with Apple's blank white icon get a colorful icon instead.
 - **💬 Chat apps** (optional) — DeepSeek, Kimi and Qwen as real Mac apps.
 
+### Why it's easy to use (the research behind it)
+
+- **Small labeled clusters** — look-alikes sit together under one label (all the 303s, all the
+  808s, all the Junos, every "Augmented …"). People find things faster in small named chunks
+  than in one long list.
+- **Color + emoji + icon, not just words** — you *recognize* instead of having to *read and remember*.
+  Apps with no icon get a colored tile with their first letters, in their group's color.
+- **Same place every time** — A–Z inside each group, so your hands and eyes learn where things are.
+- **Big targets, few choices** — large buttons, a handful of groups, Command + 1–9 to jump.
+- **Spelling doesn't matter** — search forgives typos, swapped letters and sound-alike spelling.
+- **Dyslexia-friendly text** — rounded sans-serif, larger size, extra letter spacing, no SHOUTING
+  capitals (shown as normal words), soft off-white text instead of harsh pure white.
+
 ### Laptop keys
 
 ```

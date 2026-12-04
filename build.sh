@@ -8,7 +8,7 @@ mkdir -p build
 clang -c -O2 -mmacosx-version-min=14.0 -arch arm64 multitouch.c -o build/multitouch.o
 swiftc -swift-version 5 -O -target arm64-apple-macosx14.0 \
   -import-objc-header bridge.h \
-  main.swift Groups.swift Keys.swift Player.swift Launcher.swift Art.swift build/multitouch.o \
+  main.swift Groups.swift Keys.swift Player.swift Launcher.swift Art.swift Families.swift build/multitouch.o \
   -o build/GioLauncher
 rm -rf "$OUT"
 mkdir -p "$OUT/Contents/MacOS" "$OUT/Contents/Resources"
@@ -24,7 +24,7 @@ cat > "$OUT/Contents/Info.plist" <<EOF
   <key>CFBundleDisplayName</key><string>Giosound Launcher</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>CFBundleShortVersionString</key><string>1.1</string>
   <key>CFBundleVersion</key><string>1</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>

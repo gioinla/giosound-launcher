@@ -82,3 +82,61 @@ func bundleHasRealIcon(_ path: String) -> Bool {
     if let icons = info["CFBundleIcons"] as? [String: Any], !icons.isEmpty { return true }
     return false
 }
+
+// Synth plugins: their own icon if the plugin ships one, otherwise made-up art (no blank white page).
+import AVFoundation
+import UniformTypeIdentifiers
+private var synthIconCache: [String: NSImage] = [:]
+func synthIcon(_ c: AVAudioUnitComponent) -> NSImage {
+    let key = componentKey(c)
+    if let i = synthIconCache[key] { return i }
+    var img: NSImage?
+    if let url = c.componentURL, let r = url.path.range(of: ".app/") {
+        // Plugins that live inside an app (AUv3) use the app's icon.
+        let app = String(url.path[..<r.lowerBound]) + ".app"
+        if bundleHasRealIcon(app) { img = NSWorkspace.shared.icon(forFile: app) }
+    }
+    if img == nil, let i = c.icon, !looksBlank(i), !looksLikeFolder(i) { img = i }
+    let out = img ?? artIcon(name: c.name, groupID: "player", hex: 0x00B4D8)
+    synthIconCache[key] = out
+    return out
+}
+
+/// True for Apple's plain white "document / plugin" pictures (mostly white-grey, no color).
+func looksBlank(_ img: NSImage) -> Bool {
+    let n = 32
+    guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: n, pixelsHigh: n, bitsPerSample: 8, samplesPerPixel: 4,
+                                     hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return false }
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+    img.draw(in: NSRect(x: 0, y: 0, width: n, height: n))
+    NSGraphicsContext.restoreGraphicsState()
+    var opaque = 0, pale = 0
+    for y in 0..<n { for x in 0..<n {
+        guard let c = rep.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB), c.alphaComponent > 0.5 else { continue }
+        opaque += 1
+        if c.saturationComponent < 0.12 && c.brightnessComponent > 0.8 { pale += 1 }
+    } }
+    return opaque > 0 && Double(pale) / Double(opaque) > 0.7
+}
+
+private func pixels(_ img: NSImage, _ n: Int = 16) -> [CGFloat] {
+    guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: n, pixelsHigh: n, bitsPerSample: 8, samplesPerPixel: 4,
+                                     hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return [] }
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+    img.draw(in: NSRect(x: 0, y: 0, width: n, height: n))
+    NSGraphicsContext.restoreGraphicsState()
+    var out: [CGFloat] = []
+    for y in 0..<n { for x in 0..<n { let c = rep.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) ?? .clear
+        out += [c.redComponent * c.alphaComponent, c.greenComponent * c.alphaComponent, c.blueComponent * c.alphaComponent, c.alphaComponent] } }
+    return out
+}
+private let folderPixels = pixels(NSWorkspace.shared.icon(for: .folder))
+/// True when a plugin hands back Apple's plain folder picture.
+func looksLikeFolder(_ img: NSImage) -> Bool {
+    let p = pixels(img)
+    guard p.count == folderPixels.count, !p.isEmpty else { return false }
+    let diff = zip(p, folderPixels).map { abs($0 - $1) }.reduce(0, +) / CGFloat(p.count)
+    return diff < 0.08
+}

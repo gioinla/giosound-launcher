@@ -110,7 +110,7 @@ final class Store: ObservableObject {
         if let i = icons[a.id] { return i }
         var img: NSImage?
         if let p = a.path, bundleHasRealIcon(p) { img = NSWorkspace.shared.icon(forFile: p) }
-        else if let k = a.auKey { img = Player.shared.component(k)?.icon }
+        else if let k = a.auKey, let c = Player.shared.component(k) { img = synthIcon(c) }
         if img == nil {
             let g = allGroups.first { $0.id == a.group } ?? allGroups.last!
             img = artIcon(name: a.name.replacingOccurrences(of: " (web)", with: ""), groupID: g.id, hex: g.hex)
@@ -152,6 +152,9 @@ final class Store: ObservableObject {
 
 // MARK: - Views
 
+/// Warm off-white: dyslexia style guides advise against harsh pure white on black.
+let softWhite = Color(red: 0.98, green: 0.96, blue: 0.91)
+
 struct LauncherView: View {
     @ObservedObject var store: Store
     @ObservedObject var gkeys = GlobalKeys.shared
@@ -189,9 +192,19 @@ struct LauncherView: View {
                             Text(store.query.isEmpty ? "Apps you open will show up here." : "Nothing found. Try fewer letters.")
                                 .font(.system(size: 22, weight: .semibold, design: .rounded)).opacity(0.7).padding(.top, 40)
                         }
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 132), spacing: 14)], spacing: 14) {
-                            ForEach(Array(items.enumerated()), id: \.element.id) { i, a in
-                                Tile(app: a, group: store.group(a.group), store: store, first: i == 0 && !store.query.isEmpty)
+                        let sections = store.query.isEmpty && store.selected != "recent"
+                            ? familySections(items) : [FamilySection(id: "all", title: nil, items: items)]
+                        LazyVStack(alignment: .leading, spacing: 10) {
+                            ForEach(sections) { sec in
+                                if let t = sec.title { familyHeader(t, count: sec.items.count) }
+                                LazyVGrid(columns: [GridItem(.adaptive(minimum: 132), spacing: 14)], spacing: 14) {
+                                    ForEach(sec.items) { a in
+                                        Tile(app: a, group: store.group(a.group), store: store, first: !store.query.isEmpty && a.id == items.first?.id,
+                                             label: shortName(a.name, strip: sec.strip))
+                                    }
+                                }
+                                .padding(sec.title == nil ? 0 : 10)
+                                .background(sec.title == nil ? nil : RoundedRectangle(cornerRadius: 20).fill(Color.white.opacity(0.06)))
                             }
                         }.padding(4)
                     }
@@ -199,7 +212,7 @@ struct LauncherView: View {
             }
         }
         .padding(28)
-        .foregroundColor(.white)
+        .foregroundColor(softWhite)
         .background(Color.black.opacity(0.35))
         .onReceive(store.$focusTick) { _ in DispatchQueue.main.async { searchFocused = true } }
         .background(shortcuts)
@@ -214,6 +227,15 @@ struct LauncherView: View {
             Spacer()
             if !store.query.isEmpty { Text("Press Return to open the first one").font(.system(size: 16, weight: .semibold, design: .rounded)).opacity(0.7) }
         }
+    }
+
+    func familyHeader(_ t: String, count: Int) -> some View {
+        let c = store.group(store.selected).color
+        return HStack(spacing: 10) {
+            RoundedRectangle(cornerRadius: 3).fill(c).frame(width: 6, height: 26)
+            Text(t).font(.system(size: 21, weight: .heavy, design: .rounded)).tracking(0.8).foregroundColor(c)
+            Text("\(count)").font(.system(size: 15, weight: .bold, design: .rounded)).opacity(0.6)
+        }.padding(.top, 10).padding(.leading, 4)
     }
 
     // Command + 1…9 jumps to a group.
@@ -261,6 +283,7 @@ struct Tile: View {
     let group: AppGroup
     @ObservedObject var store: Store
     let first: Bool
+    var label: String? = nil
 
     var body: some View {
         Button { store.open(app) } label: {
@@ -269,12 +292,13 @@ struct Tile: View {
                     if let img = store.icon(app) { Image(nsImage: img).resizable().aspectRatio(contentMode: .fit) }
                     else { Text(app.url != nil ? "🌐" : "🎹").font(.system(size: 50)) }
                 }.frame(width: 72, height: 72)
-                Text(app.name)
-                    .font(.system(size: 15, weight: .bold, design: .rounded)).tracking(0.5)
+                Text(label ?? displayName(app.name))
+                    .font(.system(size: 16, weight: .bold, design: .rounded)).tracking(0.9)
+                    .lineSpacing(3)
                     .multilineTextAlignment(.center).lineLimit(2)
-                    .frame(height: 40, alignment: .top)
+                    .frame(height: 46, alignment: .top)
             }
-            .foregroundColor(.white)
+            .foregroundColor(softWhite)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14).padding(.horizontal, 6)
             .background(RoundedRectangle(cornerRadius: 16).fill(group.color.opacity(0.22)))
